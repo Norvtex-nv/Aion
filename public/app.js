@@ -81,7 +81,9 @@ function homeView(){
  const u=me();if(!u)return guestHome();
  return `<div class="hero"><div class="herotxt"><h1>Good to see you, ${esc(u.name.split(' ')[0])}</h1><p>Euro and dollar accounts, one login. Send euros by SEPA, dollars by ACH.</p><button class="cta" onclick="go('pay')">Pay someone</button><button class="ghost" onclick="go('accounts')">Accounts</button></div>
  <div class="herocard"><div class="card"><h2>Your accounts</h2><p class="sub">Customer number ${esc(u.cust)}</p>
- ${u.accounts.map(a=>`<div class="mini"><span>${esc(a.label)}<br><small class="rail">${railName(a.cur==='USD'?'ach':'sepa')}</small></span><b class="${bal(u,a)<0?'neg':''}">${money(bal(u,a),a.cur)}</b></div>`).join('')||'<div class="cust">No accounts yet.</div>'}</div></div></div>
+ <div class="totline"><span>Total in euro</span><b>${money(curTotal(u,'EUR'),'EUR')}</b></div>
+ ${u.accounts.map(a=>`<div class="mini"><span>${esc(a.label)}<br><small class="rail">${a.cur==='USD'?'•••• '+esc(a.acct.slice(-4)):esc(a.iban)}</small></span><b class="${bal(u,a)<0?'neg':''}">${money(bal(u,a),a.cur)}</b></div>`).join('')||'<div class="cust">No accounts yet.</div>'}
+ <a class="lnk" onclick="go('accounts')">View all accounts →</a></div></div></div>
  <div class="sec"><h3>Everyday banking</h3><p class="lede">Handled in the app, backed by people when you want them.</p><div class="prods">
  <div class="prod" onclick="toast('Euro account — SEPA transfers, no monthly fee.')"><div class="kicker">Account · EUR</div><b>Euro account</b><span>SEPA payments by IBAN and BIC, free across the euro area.</span></div>
  <div class="prod" onclick="toast('Dollar account — ACH in and out, 3.10% AER.')"><div class="kicker">Account · USD</div><b>Dollar account</b><span>US routing and account number, ACH in and out.</span></div>
@@ -133,6 +135,8 @@ function showOtp(){
  $('modal').innerHTML=`<div class="modal"><div class="sheet"><div class="ring"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0C0D0B" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
  <h2>Enter your code</h2><p>We sent a 6-digit code to <b>${esc(otp.email)}</b>. It expires in 5 minutes.</p>
  <div class="field"><label>Code</label><input id="otpIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+ <div class="cust mono" style="text-align:center;letter-spacing:.3em;font-size:15px;color:var(--acc);margin-bottom:4px">${otp.code}</div>
+ <div class="cust" style="text-align:center;font-size:11px;margin-bottom:14px">shown here until mail is live</div>
  <button class="ok" onclick="checkOtp()">Continue</button>
  <button class="ok" style="background:#fff;color:#111;border-color:#c9c9c9" onclick="resendOtp()">Send a new code</button></div></div>`;
  setTimeout(()=>{const i=$('otpIn');if(i)i.focus();},60);
@@ -155,7 +159,7 @@ function drawRst(){
  const st=rst.step;
  $('modal').innerHTML=`<div class="modal"><div class="sheet"><h2>Reset your password</h2>
  ${st==='email'?`<p>We will email a 6-digit code to the address on your account.</p><div class="field"><label>Email</label><input id="rse" value="${esc(rst.email)}" autocomplete="email"></div><button class="ok" onclick="sendReset()">Send code</button><button class="ok" style="background:#fff;color:#111;border-color:#c9c9c9" onclick="closeModal()">Cancel</button>`
- :st==='code'?`<p>A code was sent to <b>${esc(rst.email)}</b>. Enter it below.</p><div class="field"><label>Code</label><input id="rsc" inputmode="numeric" maxlength="6"></div><button class="ok" onclick="checkReset()">Continue</button><button class="ok" style="background:#fff;color:#111;border-color:#c9c9c9" onclick="forgot()">Start again</button>`
+ :st==='code'?`<p>A code was sent to <b>${esc(rst.email)}</b>. Enter it below.</p><div class="field"><label>Code</label><input id="rsc" inputmode="numeric" maxlength="6"></div><div class="cust mono" style="text-align:center;letter-spacing:.3em;color:var(--acc)">${rst.code}</div><button class="ok" onclick="checkReset()">Continue</button><button class="ok" style="background:#fff;color:#111;border-color:#c9c9c9" onclick="forgot()">Start again</button>`
  :`<p>Choose a new password for <b>${esc(rst.email)}</b>.</p><div class="field"><label>New password</label><input id="rsp" type="password" placeholder="At least 6 characters"></div><button class="ok" onclick="doReset()">Save password</button>`}</div></div>`;
 }
 async function sendReset(){

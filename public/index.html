@@ -8,130 +8,17 @@
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-
-<header class="site">
-  <div class="wrap">
-    <a class="brand" href="#" onclick="homeView();return false"><span>a</span>aionbank</a>
-    <nav class="top">
-      <a href="#personal">Personal</a>
-      <a href="#everyday">Everyday</a>
-      <a href="#plus">Plus</a>
-      <a href="#business">Business</a>
-      <a href="#private">Private</a>
-      <a class="cta" href="#logon">Log on</a>
-    </nav>
+<div id="app">
+  <div id="hd" class="hd" style="display:none">
+    <a href="#" onclick="go('home');return false"><span class="wm">aionbank</span></a>
+    <div class="sp"></div>
+    <div id="hdright"></div>
   </div>
-</header>
-
-<main id="view">
-
-  <section class="hero">
-    <div class="wrap">
-      <div>
-        <h1>One app for the money you <em>move</em></h1>
-        <p class="lede">Euro and dollar accounts under one login, with SEPA and ACH transfers built in.</p>
-        <div class="acts">
-          <a href="#" onclick="openAcct();return false">Open an account</a>
-          <a href="#logon">Log on</a>
-        </div>
-        <div class="meta">
-          <div>Accounts<b>EUR · USD</b></div>
-          <div>Transfers<b>SEPA · ACH</b></div>
-          <div>Support<b>24/7</b></div>
-        </div>
-      </div>
-
-      <div class="card logon" id="logon">
-        <h2>Online banking</h2>
-        <p class="sub">Sign in to your account</p>
-        <form id="logonForm" onsubmit="return doLogin(event)">
-          <label for="liEmail">Email</label>
-          <input id="liEmail" type="email" placeholder="you@example.com" autocomplete="username" required>
-
-          <div class="row2">
-            <label for="liPass">Password</label>
-            <button type="button" class="show" onclick="togglePass()">Show</button>
-          </div>
-          <input id="liPass" type="password" placeholder="Your password" autocomplete="current-password" required>
-
-          <button type="submit">Continue</button>
-          <p class="err hide" id="liErr"></p>
-
-          <div class="fine">
-            <a href="#" onclick="forgot();return false">Forgotten details</a>
-            <a href="#" onclick="openAcct();return false">Open an account</a>
-          </div>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="everyday">
-    <div class="wrap">
-      <h3>Everyday banking</h3>
-      <div class="grid3">
-        <div class="card">
-          <span class="num">Account · EUR</span>
-          <h4>Euro account</h4>
-          <p>SEPA payments by IBAN and BIC, free across the euro area.</p>
-        </div>
-        <div class="card">
-          <span class="num">Account · USD</span>
-          <h4>Dollar account</h4>
-          <p>US routing and account number, ACH in and out.</p>
-        </div>
-        <div class="card" id="plus">
-          <span class="num">Plus</span>
-          <h4>Everyday Plus</h4>
-          <p>Monthly plan with travel cover and higher limits.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" id="personal">
-    <div class="wrap">
-      <h3>Today's rates</h3>
-      <div class="grid2">
-        <div class="card">
-          <h4>Savings up to 3.10% AER</h4>
-          <p>Variable rate on euro balances. See all tiers in the app.</p>
-        </div>
-        <div class="card" id="business">
-          <h4>Business accounts</h4>
-          <p>Multi-user access, batch payments and statements by export.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<footer class="site">
-  <div class="wrap">
-    <div>
-      <div class="brand" style="font-size:16px;margin-bottom:8px"><span>a</span>aionbank</div>
-      <div>Brussels. An independent build; branding belongs to Aion Bank.</div>
-      <div>Rates illustrative. Data is stored on this device.</div>
-    </div>
-    <nav class="top" style="flex-wrap:wrap">
-      <a href="#everyday">Accounts</a>
-      <a href="#everyday">Savings</a>
-      <a href="#everyday">Cards</a>
-      <a href="#personal">Loans</a>
-      <a href="#personal">Investing</a>
-      <a href="#logon">Help</a>
-    </nav>
-  </div>
-</footer>
-
-<div class="cookie hide" id="cookie">
-  <span>We use a small amount of local storage to keep you signed in and remember your data on this device.</span>
-  <button class="btn" onclick="acceptCookie()">Accept</button>
+  <div id="shell"></div>
+  <div id="modal"></div>
+  <div class="toast" id="toast"></div>
 </div>
-
-<div id="sheets"></div>
-
+<div id="cookiebar"></div>
 <script src="/app.js"></script>
 </body>
 </html>

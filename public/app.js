@@ -76,7 +76,7 @@ function actionHeader(){
  return `<div class="ahead"><div class="ah ${view==='home'?'on':''}" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/></svg>Home</div>${items.map(([k,l,ic])=>`<div class="ah ${view===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ic}</svg>${l}</div>`).join('')}</div>`;
 }
 function go(v){view=v;detail=null;if(v==='pay')pay={step:'account',acc:null,rail:null,pid:null,amt:'',ref:'',date:'',pid_ref:''};boot();}
-const MARK=`<svg viewBox="0 0 40 40" width="22" height="22"><rect width="40" height="40" rx="6" fill="#C7EE5A"/><text x="20" y="29" font-family="Georgia,serif" font-size="24" fill="#0C0D0B" text-anchor="middle">a</text></svg>`;
+const MARK=`<svg viewBox="0 0 40 40" width="22" height="22"><rect width="40" height="40" rx="6" fill="#C7EE5A"/><text x="20" y="28" font-family="Georgia,serif" font-size="21" fill="#0C0D0B" text-anchor="middle">A</text></svg>`;
 function homeView(){
  const u=me();if(!u)return guestHome();
  return `<div class="hero"><div class="herotxt"><h1>Good to see you, ${esc(u.name.split(' ')[0])}</h1><p>Euro and dollar accounts, one login. Send euros by SEPA, dollars by ACH.</p><button class="cta" onclick="go('pay')">Pay someone</button><button class="ghost" onclick="go('accounts')">Accounts</button></div>
@@ -92,7 +92,7 @@ function homeView(){
 }
 function guestHome(){
  const [h,p]=heroCopy[homeTab];
- return `<div class="util"><div>Contact</div></div>
+ return `<div class="util"><div>Contact · <a href="mailto:queries@aionbank.finance">queries@aionbank.finance</a></div></div>
  <div class="nav"><div class="navtop"><div class="brand" onclick="boot()">${MARK}<span>aionbank</span></div></div>
  <div class="tabs">${Object.keys(heroCopy).map(t=>`<div class="tab ${homeTab===t?'on':''}" onclick="homeTab='${t}';boot()">${t}</div>`).join('')}</div>
  <button class="logon-btn" onclick="$('em').focus()">Log on</button></div>
@@ -129,7 +129,7 @@ function footer(){return `<footer><div class="cols"><div><a href="#">Accounts</a
 function payFromHome(){if(!me()){toast('Log on to send money.');const e=$('em');if(e)e.focus();return;}go('pay');}
 function goAuth(v){if(!me()){toast('Log on first.');const e=$('em');if(e)e.focus();return;}go(v);}
 function togglePw(){const p=$('pw'),b=$('pwbtn');if(!p)return;const h=p.type==='password';p.type=h?'text':'password';b.textContent=h?'HIDE':'SHOW';}
-function showSusp(u){$('modal').innerHTML=`<div class="modal"><div class="sheet"><div class="ring" style="border-color:#e5484d"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h2>Account suspended</h2><p>Dear Customer, we have discovered suspicious activity on your account. An unauthorised IP address attempted a transaction, so the account has been flagged by our risk team. Visit your nearest branch with your ID card and a utility bill to confirm your identity, or write to contact@aionbank.finance.</p><button class="ok" onclick="closeModal()">OK</button></div></div>`;}
+function showSusp(u){$('modal').innerHTML=`<div class="modal"><div class="sheet"><div class="ring" style="border-color:#e5484d"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h2>Account suspended</h2><p>Dear Customer, we have discovered suspicious activity on your account. An unauthorised IP address attempted a transaction, so the account has been flagged by our risk team. Visit your nearest branch with your ID card and a utility bill to confirm your identity, or write to queries@aionbank.finance.</p><button class="ok" onclick="closeModal()">OK</button></div></div>`;}
 function closeModal(){$('modal').innerHTML='';}
 function showOtp(){
  $('modal').innerHTML=`<div class="modal"><div class="sheet"><div class="ring"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0C0D0B" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
@@ -390,7 +390,7 @@ function cardsView(u){
  return `<h1>Manage cards</h1><div class="cust" style="margin-bottom:10px">Freeze takes effect immediately.</div>
  ${u.accounts.map(a=>`<div class="cardvis ${u.frozen[a.id]?'frozen':''}">
  <div class="fz" onclick="u.frozen['${a.id}']=!u.frozen['${a.id}'];save();render();toast('${esc(a.label)} '+(u.frozen['${a.id}']?'frozen':'unfrozen'))">${u.frozen[a.id]?'Unfreeze':'Freeze'}</div>
- <svg viewBox="0 0 40 40" width="16" height="16"><rect width="40" height="40" rx="6" fill="#C7EE5A"/><text x="20" y="29" font-family="Georgia,serif" font-size="24" fill="#0C0D0B" text-anchor="middle">a</text></svg>
+ <svg viewBox="0 0 40 40" width="16" height="16"><rect width="40" height="40" rx="6" fill="#C7EE5A"/><text x="20" y="28" font-family="Georgia,serif" font-size="21" fill="#0C0D0B" text-anchor="middle">A</text></svg>
  <div class="num">•••• •••• •••• ${esc(a.last4)}</div>
  <div class="meta"><span>${esc(u.name.toUpperCase())}</span><span>${a.cur}</span></div></div>
  <div class="cust" style="margin:0 0 12px">${esc(a.label)} · ${u.frozen[a.id]?'Frozen':'Active'}</div>`).join('')||'<div class="cust">No cards yet.</div>'}`;

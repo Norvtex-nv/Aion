@@ -1,3 +1,5 @@
+
+
 :root{
   --ink:#0c0d0b;--ink2:#141613;--ink3:#1c1f1a;--line:#2a2e27;
   --txt:#f2f3ef;--mut:#9aa093;--acc:#c7ee5a;--accd:#5c7500;
@@ -15,7 +17,9 @@ svg{display:block}
 .body{padding:26px 22px 70px;max-width:var(--max);margin:0 auto;width:100%;flex:1}
 
 /* ---------- top strip / nav ---------- */
-.util{display:flex;justify-content:flex-end;padding:8px 22px;font-size:11.5px;color:var(--mut);border-bottom:1px solid var(--line);letter-spacing:.1em;text-transform:uppercase}
+.util{display:flex;justify-content:space-between;padding:8px 22px;font-size:10.5px;color:var(--mut);border-bottom:1px solid var(--line);letter-spacing:.08em;text-transform:uppercase}
+.util a{color:var(--acc);text-transform:none;letter-spacing:.02em}
+.util a:hover{text-decoration:underline}
 .nav{border-bottom:1px solid var(--line);padding:0 22px;position:relative}
 .navtop{display:flex;align-items:center;height:62px}
 .brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:600;letter-spacing:-.025em}
@@ -25,7 +29,7 @@ svg{display:block}
 .tab{padding:11px 15px;font-size:13px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
 .tab:hover{color:var(--txt)}
 .tab.on{color:var(--acc);border-bottom-color:var(--acc)}
-.logon-btn{position:absolute;right:22px;top:14px;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:12.5px;color:var(--txt)}
+.logon-btn{position:absolute;right:22px;top:14px;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:12.5px;color:var(--txt);background:var(--ink)}
 .logon-btn:hover{border-color:var(--acc);color:var(--acc)}
 
 /* ---------- header bar (logged in) ---------- */
@@ -50,7 +54,7 @@ svg{display:block}
   border-bottom:1px solid var(--line);
   background:radial-gradient(120% 100% at 85% 0%,#171a13 0%,var(--ink) 62%);
 }
-.herotxt h1{font-size:clamp(29px,4.2vw,47px);line-height:1.08;letter-spacing:-.035em;font-weight:600;max-width:16ch}
+.herotxt h1{font-size:clamp(27px,4.2vw,47px);line-height:1.08;letter-spacing:-.035em;font-weight:600;max-width:16ch}
 .herotxt p{color:var(--mut);font-size:16px;max-width:44ch;margin-top:16px}
 .herotxt .cta{margin-top:24px;background:var(--acc);color:#0b0c08;font-weight:600;border-radius:8px;padding:12px 22px;font-size:14px}
 .herotxt .cta:hover{background:#d5f77a}
@@ -254,7 +258,7 @@ h2{font-size:16px;font-weight:600;margin:20px 0 6px}
 .cookie{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--ink2);border-top:1px solid var(--line);padding:15px 22px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12.5px;color:var(--mut)}
 .cookie button{background:var(--acc);color:#0b0c08;font-weight:600;border-radius:8px;padding:8px 16px;font-size:12.5px}
 
-/* ---------- responsive ---------- */
+/* ---------- tablet ---------- */
 @media(max-width:860px){
   .hero{grid-template-columns:1fr;gap:32px;padding:38px 16px 44px}
   .prods,.grid2{grid-template-columns:1fr}
@@ -267,10 +271,23 @@ h2{font-size:16px;font-weight:600;margin:20px 0 6px}
   .who{display:none}
   .ahead{padding:10px 16px}
 }
+
+/* ---------- phone ---------- */
 @media(max-width:520px){
+  .util{font-size:10px}
+  .logon-btn{position:absolute;right:16px;top:13px;margin:0;padding:7px 15px;font-size:12px}
+  .navtop{padding-right:104px;height:58px}
+  .tab{padding:10px 13px;font-size:12.5px}
+  .herotxt h1{font-size:27px}
+  .hero{padding:32px 16px 38px}
+  .prods{gap:12px}
+  .prod{padding:17px}
+  .quick{padding:18px 16px}
+  .rates{padding:14px 16px;font-size:12.5px}
+  footer{padding:24px 16px}
+  footer .cols{gap:34px}
   .q{font-size:11px;padding:13px 6px}
   .big{font-size:23px}
-  .logon-btn{position:static;margin-left:auto}
-  .navtop{gap:12px}
   .acct .right b{font-size:16px}
+  .edrow{grid-template-columns:1fr 1fr}
 }

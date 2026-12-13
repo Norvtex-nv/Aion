@@ -1,4 +1,4 @@
-const KEY='aion_bank_v1',BUILD='v18';
+const KEY='aion_bank_v1',BUILD='v19';
 const mkIban=()=>'BE'+String(Math.floor(Math.random()*90)+10)+' '+(Math.floor(Math.random()*9000)+1000)+' '+(Math.floor(Math.random()*9000)+1000)+' '+(Math.floor(Math.random()*9000)+1000);
 const seed={users:[
  {id:'u1',role:'user',name:'Jonas Verhoeven',cust:'44719822',email:'jonas@aionbank.finance',pass:'aionbank1',pin:'1234',frozen:{},
@@ -36,8 +36,23 @@ const money=(v,cur='EUR')=>(v<0?'-':'')+SYM[cur]+Math.abs(v).toLocaleString(cur=
 const me=()=>s.users.find(u=>u.id===meId)||null,user=id=>s.users.find(u=>u.id===id),acct=(u,id)=>u.accounts.find(a=>a.id===id);
 const bal=(u,a)=>+(a.open+u.tx.filter(t=>t.a===a.id).reduce((n,t)=>n+t.v,0)).toFixed(2);
 const curTotal=(u,cur)=>u.accounts.filter(a=>a.cur===cur).reduce((n,a)=>n+bal(u,a),0);
-const save=()=>localStorage.setItem(KEY,JSON.stringify(s));
+const pushUsers=()=>fetch('/api/users',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({users:s.users})}).catch(()=>{});
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(s));pushUsers();};
 const reload=()=>{const raw=localStorage.getItem(KEY);if(raw){try{s=JSON.parse(raw);}catch(e){}}};
+async function refreshUsers(){
+ try{
+  const r=await fetch('/api/users');
+  if(!r.ok)return;
+  const d=await r.json();
+  if(!Array.isArray(d.users)||!d.users.length){pushUsers();return;}
+  const byId=new Map(d.users.map(u=>[u.id,u]));
+  s.users.forEach(u=>{if(!byId.has(u.id))byId.set(u.id,u);});
+  const merged=[...byId.values()];
+  const extra=merged.length!==d.users.length;
+  s.users=merged;localStorage.setItem(KEY,JSON.stringify(s));
+  if(extra)pushUsers();
+ }catch(e){}
+}
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const railName=r=>r==='ach'?'ACH · US dollars':'SEPA · euros';
 const isBlocked=(uid,aid)=>{const u=user(uid),a=u&&u.accounts.find(x=>x.id===aid);return !!(a&&a.blocked)||localStorage.getItem('blk_'+uid+'_'+aid)==='1';};
@@ -62,7 +77,8 @@ function ck(){localStorage.setItem('aion_ck','1');$('cookiebar').innerHTML='';}
 let idle;
 function resetIdle(){clearTimeout(idle);if(!me())return;idle=setTimeout(()=>{if(me())logoff('You were signed out after 20 minutes of inactivity.');},20*60*1000);}
 ['click','keydown','scroll','touchstart'].forEach(e=>document.addEventListener(e,resetIdle,{passive:true}));
-function boot(){
+async function boot(){
+ await refreshUsers();
  reload();
  if(meId&&!me()){meId=null;sessionStorage.removeItem('aion_sess');}
  let u=me();
@@ -263,6 +279,7 @@ ${st==='new'?`<div class="field"><label for="rsp">New password</label><input id=
 }
 async function sendReset(){
  const e=($('rse').value||'').trim().toLowerCase();
+ await refreshUsers();
  if(!s.users.some(x=>x.email===e))return toast('No account with that email.');
  rst.email=e;rst.code=String(Math.floor(Math.random()*900000)+100000);rst.step='code';drawRst();
  const ok=await mail('reset',e,{code:rst.code});
@@ -274,7 +291,8 @@ function doReset(){
  if(pw.length<6)return toast('At least 6 characters.');
  const u=s.users.find(x=>x.email===rst.email);u.pass=pw;save();closeModal();toast('Password updated. You can log on.');
 }
-function logon(){
+async function logon(){
+ await refreshUsers();
  reload();
  const e=($('em').value||'').trim().toLowerCase(),pw=$('pw').value,err=$('err');
  if(sessionStorage.getItem('aion_lock')){err.classList.add('on');err.textContent='Too many attempts. Reload the page to try again.';return;}
@@ -289,8 +307,9 @@ function logon(){
  showOtp();
  mail('login',u.email,{code:otp.code}).then(ok=>{if(!ok)toast('Mail failed — your code is '+otp.code);});
 }
-function register(){
+async function register(){
  try{
+ await refreshUsers();
  reload();
  const n=($('rn').value||'').trim(),e=($('em').value||'').trim().toLowerCase(),pw=$('pw').value,pin=($('rpin').value||'').trim(),err=$('err');
  err.classList.remove('on');
@@ -334,7 +353,7 @@ function securityView(){
 <p class="lede">How a sign-in is protected here, and what is not real.</p>
 <div class="box"><h4>Two steps to sign in</h4><p class="cust" style="margin-top:8px;line-height:1.7">A password alone never opens an account. A 6-digit code goes to the address on file, and a 4-digit PIN is asked for before any payment leaves. Codes expire after five minutes, and five wrong passwords lock the form.</p></div>
 <div class="box"><h4>Card controls</h4><p class="cust" style="margin-top:8px;line-height:1.7">Freeze takes effect immediately and blocks new payments on that account. Transfers attempted on a blocked account show as pending instead of completing.</p></div>
-<div class="box"><h4>Where the data lives</h4><p class="cust" style="margin-top:8px;line-height:1.7">Balances, payees and statements sit in this browser's local storage rather than on a server. Clearing site data resets the build to the seeded customers, and a different browser or private window starts empty.</p></div>
+<div class="box"><h4>Where the data lives</h4><p class="cust" style="margin-top:8px;line-height:1.7">Balances, payees and statements are kept on the server, so they follow you between devices. The copy in this browser is only a cache, and clearing site data resets that cache from the server.</p></div>
 <div class="box"><h4>If something looks wrong</h4><p class="cust" style="margin-top:8px;line-height:1.7">A suspended account shows the risk notice at sign-in and stays shut until it is reactivated from the admin console.</p></div>
 <button class="btn" onclick="showContact()">Contact us</button>`;
 }

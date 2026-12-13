@@ -1,6 +1,11 @@
 {
-  "name": "aionbank",
+  "name": "aion",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "binding": "ASSETS" }
+  "assets": {
+    "directory": "./public"
+  },
+  "kv_namespaces": [
+    { "binding": "USERS", "id": "c1b3abbb531b44268a07b4c2f54fe2d0" }
+  ]
 }

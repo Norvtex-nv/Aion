@@ -1,5 +1,3 @@
-
-
 :root{
   --ink:#0c0d0b;--ink2:#141613;--ink3:#1c1f1a;--line:#2a2e27;
   --txt:#f2f3ef;--mut:#9aa093;--acc:#c7ee5a;--accd:#5c7500;
@@ -16,19 +14,25 @@ svg{display:block}
 #app{display:flex;flex-direction:column;min-height:100vh}
 .body{padding:26px 22px 70px;max-width:var(--max);margin:0 auto;width:100%;flex:1}
 
-/* ---------- top strip / nav ---------- */
-.util{display:flex;justify-content:space-between;padding:8px 22px;font-size:10.5px;color:var(--mut);border-bottom:1px solid var(--line);letter-spacing:.08em;text-transform:uppercase}
-.util a{color:var(--acc);text-transform:none;letter-spacing:.02em}
-.util a:hover{text-decoration:underline}
+/* ---------- mark ---------- */
+.mark{
+  width:22px;height:22px;border-radius:6px;background:var(--acc);
+  color:#0c0d0b;display:inline-flex;align-items:center;justify-content:center;
+  font:600 14px/1 Georgia,"Times New Roman",serif;flex:none;
+}
+.mark.sm{width:16px;height:16px;border-radius:4px;font-size:10px}
+
+/* ---------- nav ---------- */
 .nav{border-bottom:1px solid var(--line);padding:0 22px;position:relative}
 .navtop{display:flex;align-items:center;height:62px}
 .brand{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:600;letter-spacing:-.025em}
-.brand svg{width:22px;height:22px}
 .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{padding:11px 15px;font-size:13px;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap}
 .tab:hover{color:var(--txt)}
 .tab.on{color:var(--acc);border-bottom-color:var(--acc)}
+.contact-btn{position:absolute;right:104px;top:19px;font-size:12px;color:var(--mut);padding:0}
+.contact-btn:hover{color:var(--acc)}
 .logon-btn{position:absolute;right:22px;top:14px;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:12.5px;color:var(--txt);background:var(--ink)}
 .logon-btn:hover{border-color:var(--acc);color:var(--acc)}
 
@@ -84,7 +88,7 @@ svg{display:block}
 .mini .rail{font-size:11px;color:var(--mut);letter-spacing:.05em}
 .cust{font-size:12px;color:var(--mut)}
 
-/* ---------- home summary card ---------- */
+/* ---------- home summary ---------- */
 .herocard .card{padding:20px}
 .totline{display:flex;justify-content:space-between;align-items:baseline;padding:0 0 12px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .totline span{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--mut)}
@@ -141,6 +145,7 @@ h2{font-size:16px;font-weight:600;margin:20px 0 6px}
 .lnk:hover{text-decoration:underline}
 .tag{display:inline-block;font-size:9.5px;text-transform:uppercase;letter-spacing:.12em;border:1px solid var(--warn);color:var(--warn);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle}
 .box{background:var(--ink2);border:1px solid var(--line);border-radius:var(--rad);padding:18px;margin-bottom:14px}
+.box h4{font-size:14.5px;font-weight:600}
 .big{font-size:26px;font-weight:600;letter-spacing:-.025em}
 .neg{color:var(--warn)}
 
@@ -217,7 +222,7 @@ h2{font-size:16px;font-weight:600;margin:20px 0 6px}
 .cardvis.frozen{opacity:.55}
 .cardvis .fz{position:absolute;top:14px;right:14px;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--mut)}
 .cardvis .fz:hover{border-color:var(--acc);color:var(--acc)}
-.cardvis .num{font-size:14px;letter-spacing:.13em;margin:26px 0 12px;font-variant-numeric:tabular-nums}
+.cardvis .num{font-size:14px;letter-spacing:.13em;margin:22px 0 12px;font-variant-numeric:tabular-nums}
 .cardvis .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);letter-spacing:.1em}
 
 /* ---------- branches ---------- */
@@ -265,7 +270,6 @@ h2{font-size:16px;font-weight:600;margin:20px 0 6px}
   .quick{grid-template-columns:repeat(4,1fr);gap:8px;padding:20px 16px}
   .sec,.rates,.body{padding-left:16px;padding-right:16px}
   .nav{padding:0 16px}
-  .util{padding:8px 16px}
   .edrow{grid-template-columns:1fr 1fr;gap:6px}
   #hd{padding:10px 16px}
   .who{display:none}
@@ -274,9 +278,9 @@ h2{font-size:16px;font-weight:600;margin:20px 0 6px}
 
 /* ---------- phone ---------- */
 @media(max-width:520px){
-  .util{font-size:10px}
-  .logon-btn{position:absolute;right:16px;top:13px;margin:0;padding:7px 15px;font-size:12px}
-  .navtop{padding-right:104px;height:58px}
+  .contact-btn{right:96px;top:17px;font-size:11.5px}
+  .logon-btn{right:16px;top:13px;margin:0;padding:7px 15px;font-size:12px}
+  .navtop{padding-right:158px;height:58px}
   .tab{padding:10px 13px;font-size:12.5px}
   .herotxt h1{font-size:27px}
   .hero{padding:32px 16px 38px}

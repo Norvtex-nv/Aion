@@ -1,87 +1,65 @@
-const FROM = 'aionbank <contact@aionbank.finance>';
-const REPLY = 'contact@aionbank.finance';
-const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json' } });
-
-export default {
-  async fetch(req, env) {
-    const p = new URL(req.url).pathname;
-    if (p === '/api/email') {
-      if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
-        'access-control-allow-origin': '*', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type'
-      }});
-      if (req.method === 'GET') return json({ ok: true, configured: !!env.RESEND_KEY });
-      if (req.method === 'POST') return send(req, env);
-      return json({ error: 'Method not allowed' }, 405);
-    }
-    return env.ASSETS.fetch(req);
-  }
+const JSONH={'content-type':'application/json'};
+const FROM='Aionbank <contact@aionbank.finance>';
+const SUBJ={
+ login:'Your Aionbank log on code',
+ reset:'Your Aionbank password reset code',
+ welcome:'Your Aionbank account is open'
 };
-
-async function send(request, env) {
-  if (!env.RESEND_KEY) return json({ error: 'RESEND_KEY is not set' }, 500);
-  let body;
-  try { body = await request.json(); } catch { return json({ error: 'Bad JSON' }, 400); }
-  const kind = String(body.kind || '');
-  const to = String(body.to || '').trim().toLowerCase();
-  if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(to)) return json({ error: 'Bad address' }, 400);
-  const name = String(body.name || 'Customer').slice(0, 80);
-  const cust = String(body.cust || '—').slice(0, 20);
-  const code = String(body.code || '').replace(/\D/g, '').slice(0, 6);
-  let subject, html, text;
-
-  if (kind === 'welcome') {
-    subject = 'Your aionbank account is open';
-    text = `Hello ${name},\n\nYour account is open. Customer number ${cust}.\n\nYour euro and dollar accounts are ready to use at www.aionbank.finance\n\naionbank · Brussels`;
-    html = shell(`
-      <h1 style="margin:0 0 12px;font:600 20px/1.3 Arial,sans-serif;color:#111">Welcome, ${esc(name)}</h1>
-      <p style="margin:0 0 14px;font:14px/1.6 Arial,sans-serif;color:#333">Your account is open and ready. Your euro and dollar accounts are both live.</p>
-      <table style="border-collapse:collapse;margin:0 0 18px;font:13px/1.5 Arial,sans-serif">
-        <tr><td style="padding:6px 14px 6px 0;color:#6b7280">Customer number</td><td style="padding:6px 0;font-weight:600;color:#111">${esc(cust)}</td></tr>
-      </table>
-      <a href="https://www.aionbank.finance" style="display:inline-block;background:#C7EE5A;color:#0C0D0B;text-decoration:none;padding:11px 18px;font:700 13px Arial,sans-serif">Log on</a>
-      <p style="margin:18px 0 0;font:12px/1.6 Arial,sans-serif;color:#6b7280">SEPA payments are free across the euro area. Dollar transfers go out by ACH.</p>
-    `);
-  } else if (kind === 'login') {
-    if (!code) return json({ error: 'Missing code' }, 400);
-    subject = `${code} is your aionbank log on code`;
-    text = `Your log on code is ${code}.\n\nEnter it at www.aionbank.finance to finish signing in.`;
-    html = shell(`
-      <h1 style="margin:0 0 12px;font:600 20px/1.3 Arial,sans-serif;color:#111">Log on code</h1>
-      <p style="margin:0 0 16px;font:14px/1.6 Arial,sans-serif;color:#333">Enter this code to finish signing in. It expires in 5 minutes.</p>
-      <div style="font:700 32px/1 Arial,sans-serif;letter-spacing:8px;background:#f1f3ee;border-left:3px solid #C7EE5A;padding:16px 18px;margin:0 0 16px">${esc(code)}</div>
-      <p style="margin:0;font:12px/1.6 Arial,sans-serif;color:#6b7280">If you did not try to log on, someone may have your password.</p>
-    `);
-  } else if (kind === 'reset') {
-    if (!code) return json({ error: 'Missing code' }, 400);
-    subject = `${code} is your aionbank code`;
-    text = `Your password reset code is ${code}.\n\nEnter it at www.aionbank.finance.`;
-    html = shell(`
-      <h1 style="margin:0 0 12px;font:600 20px/1.3 Arial,sans-serif;color:#111">Reset your password</h1>
-      <p style="margin:0 0 16px;font:14px/1.6 Arial,sans-serif;color:#333">Enter this code on the log on screen to choose a new password.</p>
-      <div style="font:700 32px/1 Arial,sans-serif;letter-spacing:8px;background:#f1f3ee;border-left:3px solid #C7EE5A;padding:16px 18px;margin:0 0 16px">${esc(code)}</div>
-      <p style="margin:0;font:12px/1.6 Arial,sans-serif;color:#6b7280">If you did not ask for this, ignore this email.</p>
-    `);
-  } else {
-    return json({ error: 'Unknown kind' }, 400);
+function shell(inner){
+ return `<!doctype html><html><body style="margin:0;background:#f4f5f2;font:15px/1.6 Helvetica,Arial,sans-serif;color:#0c0d0b">
+ <div style="max-width:520px;margin:0 auto;padding:32px 24px">
+ <div style="font-weight:700;font-size:18px;margin-bottom:20px">Aionbank</div>
+ <div style="background:#fff;border:1px solid #e2e4de;border-radius:12px;padding:24px">${inner}</div>
+ <p style="color:#7b8074;font-size:12px;margin-top:20px">Aionbank · Brussels</p>
+ </div></body></html>`;
+}
+function build(kind,d){
+ if(kind==='login')return{
+  subject:SUBJ.login,
+  html:shell(`<p style="margin:0 0 12px">Use this code to finish signing in:</p>
+  <p style="font:700 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;margin:0 0 12px">${d.code}</p>
+  <p style="margin:0;color:#5b6058;font-size:13px">It expires in 5 minutes. If this was not you, ignore this email.</p>`)
+ };
+ if(kind==='reset')return{
+  subject:SUBJ.reset,
+  html:shell(`<p style="margin:0 0 12px">Use this code to choose a new password:</p>
+  <p style="font:700 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.22em;margin:0 0 12px">${d.code}</p>
+  <p style="margin:0;color:#5b6058;font-size:13px">It expires in 5 minutes.</p>`)
+ };
+ return{
+  subject:SUBJ.welcome,
+  html:shell(`<p style="margin:0 0 12px">Hello ${d.name||''},</p>
+  <p style="margin:0 0 12px">Your account is open. Customer number <b>${d.cust||''}</b>.</p>
+  <p style="margin:0;color:#5b6058;font-size:13px">Sign in at aionbank.finance with the email and password you chose.</p>`)
+ };
+}
+export default{
+ async fetch(req,env){
+  const url=new URL(req.url);
+  if(url.pathname==='/api/users'){
+   if(req.method==='GET'){
+    const v=await env.USERS.get('users');
+    return new Response(JSON.stringify({users:v?JSON.parse(v):null}),{headers:JSONH});
+   }
+   if(req.method==='PUT'||req.method==='POST'){
+    let d;try{d=await req.json();}catch(e){return new Response('{"ok":false}',{status:400,headers:JSONH});}
+    if(!Array.isArray(d.users))return new Response('{"ok":false}',{status:400,headers:JSONH});
+    await env.USERS.put('users',JSON.stringify(d.users));
+    return new Response('{"ok":true}',{headers:JSONH});
+   }
   }
-
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${env.RESEND_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY, subject, html, text })
-  });
-  if (!r.ok) return json({ error: 'Send failed', detail: (await r.text()).slice(0, 300) }, 502);
-  return json({ ok: true });
-}
-
-function shell(inner) {
-  return `<!doctype html><html><body style="margin:0;background:#f4f5f2;padding:24px">
-  <div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e2e4dd">
-    <div style="background:#0C0D0B;padding:16px 22px;color:#C7EE5A;font:600 15px Arial,sans-serif;letter-spacing:.2em">aionbank</div>
-    <div style="padding:24px 22px">${inner}</div>
-    <div style="padding:14px 22px;border-top:1px solid #e2e4dd;font:11px/1.7 Arial,sans-serif;color:#8a8d84">
-      aionbank · Brussels. An independent build; branding belongs to Aion Bank.<br>Reply to this mail to reach us.
-    </div>
-  </div></body></html>`;
-}
+  if(url.pathname==='/api/email'&&req.method==='POST'){
+   let d;try{d=await req.json();}catch(e){return new Response('{"ok":false}',{status:400,headers:JSONH});}
+   if(!d.to)return new Response('{"ok":false}',{status:400,headers:JSONH});
+   const m=build(d.kind||'welcome',d);
+   const r=await fetch('https://api.resend.com/emails',{
+    method:'POST',
+    headers:{authorization:'Bearer '+env.RESEND_KEY,'content-type':'application/json'},
+    body:JSON.stringify({from:FROM,to:[d.to],subject:m.subject,html:m.html})
+   });
+   return new Response(JSON.stringify({ok:r.ok}),{status:r.ok?200:502,headers:JSONH});
+  }
+  if(env.ASSETS)return env.ASSETS.fetch(req);
+  return new Response('Not found',{status:404});
+ }
+};

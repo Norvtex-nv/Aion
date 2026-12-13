@@ -1,4 +1,4 @@
-const KEY='aion_bank_v1',BUILD='v16';
+const KEY='aion_bank_v1',BUILD='v17';
 const mkIban=()=>'BE'+String(Math.floor(Math.random()*90)+10)+' '+(Math.floor(Math.random()*9000)+1000)+' '+(Math.floor(Math.random()*9000)+1000)+' '+(Math.floor(Math.random()*9000)+1000);
 const seed={users:[
  {id:'u1',role:'user',name:'Jonas Verhoeven',cust:'44719822',email:'jonas@aionbank.finance',pass:'aionbank1',pin:'1234',frozen:{},
@@ -60,7 +60,9 @@ let idle;
 function resetIdle(){clearTimeout(idle);if(!me())return;idle=setTimeout(()=>{if(me())logoff('You were signed out after 20 minutes of inactivity.');},20*60*1000);}
 ['click','keydown','scroll','touchstart'].forEach(e=>document.addEventListener(e,resetIdle,{passive:true}));
 function boot(){
- reload();let u=me();
+ reload();
+ if(meId&&!me()){meId=null;sessionStorage.removeItem('aion_sess');}
+ let u=me();
  if(u&&isSusp(u.id)){meId=null;sessionStorage.removeItem('aion_sess');clearTimeout(idle);showSusp(u);u=null;}
  if(!u){$('hd').style.display='none';$('shell').innerHTML=homeView();return;}
  $('hd').style.display='';
@@ -76,7 +78,7 @@ function actionHeader(){
  return `<div class="ahead"><div class="ah ${view==='home'?'on':''}" onclick="go('home')"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/></svg>Home</div>${items.map(([k,l,ic])=>`<div class="ah ${view===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ic}</svg>${l}</div>`).join('')}</div>`;
 }
 function go(v){view=v;detail=null;if(v==='pay')pay={step:'account',acc:null,rail:null,pid:null,amt:'',ref:'',date:'',pid_ref:''};boot();}
-const MARK=`<svg viewBox="0 0 40 40" width="22" height="22"><rect width="40" height="40" rx="6" fill="#C7EE5A"/><text x="20" y="28" font-family="Georgia,serif" font-size="21" fill="#0C0D0B" text-anchor="middle">A</text></svg>`;
+const MARK=`<span class="mark">A</span>`;
 function homeView(){
  const u=me();if(!u)return guestHome();
  return `<div class="hero"><div class="herotxt"><h1>Good to see you, ${esc(u.name.split(' ')[0])}</h1><p>Euro and dollar accounts, one login. Send euros by SEPA, dollars by ACH.</p><button class="cta" onclick="go('pay')">Pay someone</button><button class="ghost" onclick="go('accounts')">Accounts</button></div>
@@ -92,9 +94,9 @@ function homeView(){
 }
 function guestHome(){
  const [h,p]=heroCopy[homeTab];
- return `<div class="util"><div>Contact · <a href="mailto:queries@aionbank.finance">queries@aionbank.finance</a></div></div>
- <div class="nav"><div class="navtop"><div class="brand" onclick="boot()">${MARK}<span>aionbank</span></div></div>
+ return `<div class="nav"><div class="navtop"><div class="brand" onclick="boot()">${MARK}<span>Aionbank</span></div></div>
  <div class="tabs">${Object.keys(heroCopy).map(t=>`<div class="tab ${homeTab===t?'on':''}" onclick="homeTab='${t}';boot()">${t}</div>`).join('')}</div>
+ <button class="contact-btn" onclick="showContact()">Contact</button>
  <button class="logon-btn" onclick="$('em').focus()">Log on</button></div>
  <div class="hero"><div class="herotxt"><h1>${h}</h1><p>${p}</p><button class="cta" onclick="openReg()">Open an account</button></div>
  <div class="herocard"><div class="card" id="authcard">${authCard()}</div></div></div>
@@ -125,18 +127,19 @@ function authCard(){
 }
 function openReg(){mode='register';const c=$('authcard');if(c){c.innerHTML=authCard();$('rn').focus();}}
 function openLogin(){mode='login';const c=$('authcard');if(c){c.innerHTML=authCard();$('em').focus();}}
-function footer(){return `<footer><div class="cols"><div><a href="#">Accounts</a><br><a href="#">Savings</a><br><a href="#">Cards</a></div><div><a href="#">Loans</a><br><a href="#">Investing</a><br><a href="#">Help</a></div><div><a onclick="openReg()">Open an account</a><br><a onclick="toast('Security centre — not built yet.')">Security</a></div></div><div class="fine">aionbank · Brussels. An independent build; branding belongs to Aion Bank. Rates illustrative. Data is stored on this device.</div></footer>`;}
+function footer(){return `<footer><div class="cols"><div><a href="#">Accounts</a><br><a href="#">Savings</a><br><a href="#">Cards</a></div><div><a href="#">Loans</a><br><a href="#">Investing</a><br><a href="#">Help</a></div><div><a onclick="openReg()">Open an account</a><br><a onclick="goAuth('security')">Security</a></div></div><div class="fine">Aionbank · Brussels. An independent build; branding belongs to Aion Bank. Rates illustrative. Data is stored on this device.</div></footer>`;}
 function payFromHome(){if(!me()){toast('Log on to send money.');const e=$('em');if(e)e.focus();return;}go('pay');}
 function goAuth(v){if(!me()){toast('Log on first.');const e=$('em');if(e)e.focus();return;}go(v);}
 function togglePw(){const p=$('pw'),b=$('pwbtn');if(!p)return;const h=p.type==='password';p.type=h?'text':'password';b.textContent=h?'HIDE':'SHOW';}
 function showSusp(u){$('modal').innerHTML=`<div class="modal"><div class="sheet"><div class="ring" style="border-color:#e5484d"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></div><h2>Account suspended</h2><p>Dear Customer, we have discovered suspicious activity on your account. An unauthorised IP address attempted a transaction, so the account has been flagged by our risk team. Visit your nearest branch with your ID card and a utility bill to confirm your identity, or write to queries@aionbank.finance.</p><button class="ok" onclick="closeModal()">OK</button></div></div>`;}
 function closeModal(){$('modal').innerHTML='';}
+function showContact(){
+ $('modal').innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><h2>Contact us</h2><p>Queries, account questions and branch appointments.</p><div class="field"><label>Email</label><input value="queries@aionbank.finance" readonly onclick="this.select()"></div><p style="margin:0 0 4px;font-size:12px">Mon–Fri, 9:00–17:00 CET. Replies within one working day.</p><button class="ok" onclick="location.href='mailto:queries@aionbank.finance'">Open mail app</button><button class="ok" style="background:#fff;color:#111;border-color:#c9c9c9" onclick="closeModal()">Close</button></div></div>`;
+}
 function showOtp(){
  $('modal').innerHTML=`<div class="modal"><div class="sheet"><div class="ring"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0C0D0B" stroke-width="1.8"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
  <h2>Enter your code</h2><p>We sent a 6-digit code to <b>${esc(otp.email)}</b>. It expires in 5 minutes.</p>
  <div class="field"><label>Code</label><input id="otpIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
- <div class="cust mono" style="text-align:center;letter-spacing:.3em;font-size:15px;color:var(--acc);margin-bottom:4px">${otp.code}</div>
- <div class="cust" style="text-align:center;font-size:11px;margin-bottom:14px">shown here until mail is live</div>
  <button class="ok" onclick="checkOtp()">Continue</button>
  <button class="ok" style="background:#fff;color:#111;border-color:#c9c9c9" onclick="resendOtp()">Send a new code</button></div></div>`;
  setTimeout(()=>{const i=$('otpIn');if(i)i.focus();},60);
@@ -159,7 +162,7 @@ function drawRst(){
  const st=rst.step;
  $('modal').innerHTML=`<div class="modal"><div class="sheet"><h2>Reset your password</h2>
  ${st==='email'?`<p>We will email a 6-digit code to the address on your account.</p><div class="field"><label>Email</label><input id="rse" value="${esc(rst.email)}" autocomplete="email"></div><button class="ok" onclick="sendReset()">Send code</button><button class="ok" style="background:#fff;color:#111;border-color:#c9c9c9" onclick="closeModal()">Cancel</button>`
- :st==='code'?`<p>A code was sent to <b>${esc(rst.email)}</b>. Enter it below.</p><div class="field"><label>Code</label><input id="rsc" inputmode="numeric" maxlength="6"></div><div class="cust mono" style="text-align:center;letter-spacing:.3em;color:var(--acc)">${rst.code}</div><button class="ok" onclick="checkReset()">Continue</button><button class="ok" style="background:#fff;color:#111;border-color:#c9c9c9" onclick="forgot()">Start again</button>`
+ :st==='code'?`<p>A code was sent to <b>${esc(rst.email)}</b>. Enter it below.</p><div class="field"><label>Code</label><input id="rsc" inputmode="numeric" maxlength="6"></div><button class="ok" onclick="checkReset()">Continue</button><button class="ok" style="background:#fff;color:#111;border-color:#c9c9c9" onclick="forgot()">Start again</button>`
  :`<p>Choose a new password for <b>${esc(rst.email)}</b>.</p><div class="field"><label>New password</label><input id="rsp" type="password" placeholder="At least 6 characters"></div><button class="ok" onclick="doReset()">Save password</button>`}</div></div>`;
 }
 async function sendReset(){
@@ -167,7 +170,7 @@ async function sendReset(){
  if(!s.users.some(x=>x.email===e))return toast('No account with that email.');
  rst.email=e;rst.code=String(Math.floor(Math.random()*900000)+100000);rst.step='code';drawRst();
  const ok=await mail('reset',e,{code:rst.code});
- toast(ok?'Code sent to '+e:'Mail not configured — your code is '+rst.code);
+ toast(ok?'Code sent to '+e:'Mail failed — your code is '+rst.code);
 }
 function checkReset(){if(($('rsc').value||'').trim()!==rst.code)return toast('That code does not match.');rst.step='new';drawRst();}
 function doReset(){
@@ -207,7 +210,10 @@ function register(){
              {id:id+'b',label:'Dollar account',kind:'savings',cur:'USD',routing:rtn,acct:usAcct,last4:usAcct.slice(-4),open:2500,blocked:false}],
    payees:[{id:id+'p1',rail:'sepa',name:'Marta Silva',iban:'DE89 3704 0044 0532 0130 00',bic:'COBADEFFXXX'},
            {id:id+'p2',rail:'ach',name:'Ellie Marsh',routing:'011401533',acct:'48291137'}],tx:[]};
-  s.users.push(u);save();
+  s.users.push(u);
+  save();
+  const check=JSON.parse(localStorage.getItem(KEY)||'{"users":[]}');
+  if(!check.users||!check.users.some(x=>x.id===id)){err.classList.add('on');err.textContent='This browser blocked storage. Allow cookies and site data, then try again.';return;}
   meId=id;sessionStorage.setItem('aion_sess',id);
   view='accounts';detail=null;mode='login';boot();
   toast('Welcome, '+n.split(/\s+/)[0]+'. Your account is open.');
@@ -224,7 +230,15 @@ function render(){
  if(view==='tx')b.innerHTML=txView(u);
  if(view==='cards')b.innerHTML=cardsView(u);
  if(view==='branches')b.innerHTML=branchView();
+ if(view==='security')b.innerHTML=securityView();
  if(view==='admin')b.innerHTML=adminView();
+}
+function securityView(){
+ return `<h1>Security</h1><div class="cust" style="margin-bottom:14px">How a sign-in is protected here, and what is not real.</div>
+ <div class="box"><h4 style="margin-bottom:8px">Two steps to sign in</h4><p class="cust" style="line-height:1.75">A password alone never opens an account. A 6-digit code goes to the address on file, and a 4-digit PIN is asked for before any payment leaves. Codes expire after five minutes, and five wrong passwords lock the form.</p></div>
+ <div class="box"><h4 style="margin-bottom:8px">Card controls</h4><p class="cust" style="line-height:1.75">Freeze takes effect immediately and blocks new payments on that account. Transfers attempted on a blocked account show as pending instead of completing.</p></div>
+ <div class="box"><h4 style="margin-bottom:8px">Where the data lives</h4><p class="cust" style="line-height:1.75">Balances, payees and statements sit in this browser's local storage rather than on a server. Clearing site data resets the demo to the seeded customers, and a different browser or private window starts empty.</p></div>
+ <div class="box"><h4 style="margin-bottom:8px">If something looks wrong</h4><p class="cust" style="line-height:1.75">A suspended account shows the risk notice at sign-in and stays shut until it is reactivated from the admin console.</p><button class="lnk" onclick="showContact()">Contact us</button></div>`;
 }
 function accountsView(u){
  const list=[...u.tx].sort((x,y)=>y.d.localeCompare(x.d)).slice(0,6);
@@ -390,7 +404,7 @@ function cardsView(u){
  return `<h1>Manage cards</h1><div class="cust" style="margin-bottom:10px">Freeze takes effect immediately.</div>
  ${u.accounts.map(a=>`<div class="cardvis ${u.frozen[a.id]?'frozen':''}">
  <div class="fz" onclick="u.frozen['${a.id}']=!u.frozen['${a.id}'];save();render();toast('${esc(a.label)} '+(u.frozen['${a.id}']?'frozen':'unfrozen'))">${u.frozen[a.id]?'Unfreeze':'Freeze'}</div>
- <svg viewBox="0 0 40 40" width="16" height="16"><rect width="40" height="40" rx="6" fill="#C7EE5A"/><text x="20" y="28" font-family="Georgia,serif" font-size="21" fill="#0C0D0B" text-anchor="middle">A</text></svg>
+ <span class="mark sm">A</span>
  <div class="num">•••• •••• •••• ${esc(a.last4)}</div>
  <div class="meta"><span>${esc(u.name.toUpperCase())}</span><span>${a.cur}</span></div></div>
  <div class="cust" style="margin:0 0 12px">${esc(a.label)} · ${u.frozen[a.id]?'Frozen':'Active'}</div>`).join('')||'<div class="cust">No cards yet.</div>'}`;

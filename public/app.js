@@ -1,7 +1,7 @@
-const KEY='aion_bank_v1',BUILD='v19';
+const KEY='aion_bank_v1',BUILD='v20';
 const mkIban=()=>'BE'+String(Math.floor(Math.random()*90)+10)+' '+(Math.floor(Math.random()*9000)+1000)+' '+(Math.floor(Math.random()*9000)+1000)+' '+(Math.floor(Math.random()*9000)+1000);
 const seed={users:[
- {id:'u1',role:'user',name:'Jonas Verhoeven',cust:'44719822',email:'jonas@aionbank.finance',pass:'aionbank1',pin:'1234',frozen:{},
+ {id:'u1',role:'user',name:'Jonas Verhoeven',cust:'44719822',username:'jonas',email:'jonas@aionbank.finance',pass:'aionbank1',pin:'1234',frozen:{},
  accounts:[{id:'a1',label:'Euro account',kind:'current',cur:'EUR',iban:'BE68 5390 0754 7034',bic:'AIONBEBB',last4:'7034',open:2354.51},
  {id:'a2',label:'Dollar account',kind:'savings',cur:'USD',routing:'021000021',acct:'48291137',last4:'1137',open:8800.00}],
  payees:[{id:'p1',rail:'sepa',name:'Marta Silva',iban:'DE89 3704 0044 0532 0130 00',bic:'COBADEFFXXX'},
@@ -11,29 +11,30 @@ const seed={users:[
  tx:[{id:'t1',m:'Delhaize',d:'2026-12-05',a:'a1',v:-42.18,cat:'Groceries'},{id:'t2',m:'Interest',d:'2026-11-30',a:'a2',v:12.40,cat:'Interest'},
  {id:'t3',m:'Salary — Meridian SA',d:'2026-11-28',a:'a1',v:3100.00,cat:'Income'},{id:'t4',m:'Café Belga',d:'2026-11-26',a:'a1',v:-4.35,cat:'Eating out'},
  {id:'t5',m:'STIB',d:'2026-11-25',a:'a1',v:-2.80,cat:'Transport'},{id:'t6',m:'Rent',d:'2026-11-24',a:'a1',v:-1250.00,cat:'Housing'}]},
- {id:'u2',role:'user',name:'Sofie De Clercq',cust:'44720193',email:'sofie@aionbank.finance',pass:'aionbank1',pin:'1234',frozen:{},
+ {id:'u2',role:'user',name:'Sofie De Clercq',cust:'44720193',username:'sofie',email:'sofie@aionbank.finance',pass:'aionbank1',pin:'1234',frozen:{},
  accounts:[{id:'b1',label:'Euro account',kind:'current',cur:'EUR',iban:'BE62 5100 0754 7061',bic:'AIONBEBB',last4:'7061',open:1120.00},
  {id:'b2',label:'Dollar account',kind:'savings',cur:'USD',routing:'021000021',acct:'66140228',last4:'0228',open:14250.00}],
  payees:[{id:'q1',rail:'sepa',name:'Marta Silva',iban:'DE89 3704 0044 0532 0130 00',bic:'COBADEFFXXX'}],
  tx:[{id:'s1',m:'Multipharma',d:'2026-12-06',a:'b1',v:-18.99,cat:'Health'},{id:'s2',m:'Salary — Northgate Studio',d:'2026-11-29',a:'b1',v:2450.00,cat:'Income'},
  {id:'s3',m:'Proximus',d:'2026-11-27',a:'b1',v:-31.00,cat:'Bills'},{id:'s4',m:'Interest',d:'2026-11-30',a:'b2',v:21.30,cat:'Interest'}]},
- {id:'u3',role:'user',name:'Mehdi Ouattara',cust:'44720648',email:'mehdi@aionbank.finance',pass:'aionbank1',pin:'1234',frozen:{},
+ {id:'u3',role:'user',name:'Mehdi Ouattara',cust:'44720648',username:'mehdi',email:'mehdi@aionbank.finance',pass:'aionbank1',pin:'1234',frozen:{},
  accounts:[{id:'c1',label:'Euro account',kind:'current',cur:'EUR',iban:'BE45 0011 6200 7741',bic:'AIONBEBB',last4:'7741',open:640.25}],
  payees:[{id:'r1',rail:'sepa',name:'Kestrel Logistics',iban:'BE29 6016 1331 9268',bic:'AIONBEBB'}],
  tx:[{id:'d1',m:'Brico',d:'2026-12-04',a:'c1',v:-86.40,cat:'Home'},{id:'d2',m:'Salary — Kestrel Logistics',d:'2026-11-28',a:'c1',v:1980.00,cat:'Income'},
  {id:'d3',m:'Q8 petrol',d:'2026-11-26',a:'c1',v:-54.10,cat:'Transport'}]},
- {id:'u0',role:'admin',name:'Administrator',cust:'00000001',email:'admin@aionbank.finance',pass:'aionbank1',pin:'0000',frozen:{},accounts:[],payees:[],tx:[]}]};
+ {id:'u0',role:'admin',name:'Administrator',cust:'00000001',username:'admin',email:'admin@aionbank.finance',pass:'aionbank1',pin:'0000',frozen:{},accounts:[],payees:[],tx:[]}]};
 const branches=[
  {n:'Brussels — Centre',a:'Boulevard du Roi Albert II 6, 1000 Brussels',p:'Tel +32 2 588 21 00',h:'Mon–Fri 9:00–17:00 · Sat closed',open:true},
  {n:'Brussels — Louise',a:'Avenue Louise 149, 1050 Brussels',p:'Tel +32 2 626 21 11',h:'Mon–Fri 9:00–16:30 · Sat closed',open:true},
  {n:'Antwerp — Meir',a:'Meir 78, 2000 Antwerp',p:'Tel +32 3 232 40 60',h:'Mon–Fri 9:00–16:00 · Sat 9:00–12:30',open:false}];
 let s=JSON.parse(localStorage.getItem(KEY)||'null')||seed;
 let meId=sessionStorage.getItem('aion_sess')||null;
-let view='home',filter='all',detail=null,adminPick=null,homeTab='Personal',mode='login',rst={step:'email',email:'',code:''},otp={id:null,email:'',code:''};
+let view='home',filter='all',detail=null,adminPick=null,homeTab='Personal',mode='login',rst={step:'user',username:'',code:''},otp={id:null,email:'',code:''};
 let pay={step:'account',acc:null,rail:null,pid:null,amt:'',ref:'',date:'',pid_ref:''};
 const $=id=>document.getElementById(id),SYM={EUR:'€',USD:'$'};
 const money=(v,cur='EUR')=>(v<0?'-':'')+SYM[cur]+Math.abs(v).toLocaleString(cur==='USD'?'en-US':'nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const me=()=>s.users.find(u=>u.id===meId)||null,user=id=>s.users.find(u=>u.id===id),acct=(u,id)=>u.accounts.find(a=>a.id===id);
+const byUser=n=>s.users.find(u=>(u.username||'').toLowerCase()===(n||'').toLowerCase());
 const bal=(u,a)=>+(a.open+u.tx.filter(t=>t.a===a.id).reduce((n,t)=>n+t.v,0)).toFixed(2);
 const curTotal=(u,cur)=>u.accounts.filter(a=>a.cur===cur).reduce((n,a)=>n+bal(u,a),0);
 const pushUsers=()=>fetch('/api/users',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({users:s.users})}).catch(()=>{});
@@ -55,6 +56,7 @@ async function refreshUsers(){
 }
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const railName=r=>r==='ach'?'ACH · US dollars':'SEPA · euros';
+const USERX=/^[a-z0-9._-]{3,16}$/;
 const isBlocked=(uid,aid)=>{const u=user(uid),a=u&&u.accounts.find(x=>x.id===aid);return !!(a&&a.blocked)||localStorage.getItem('blk_'+uid+'_'+aid)==='1';};
 const isSusp=uid=>{const u=user(uid);return !!(u&&u.suspended)||localStorage.getItem('susp_'+uid)==='1';};
 const allFlags=()=>Object.keys(localStorage).filter(k=>/^(blk_|susp_)/.test(k)).map(k=>k+'='+localStorage.getItem(k));
@@ -190,6 +192,7 @@ function authCard(){
 <div class="sub">Takes a minute. No documents needed.</div>
 <div class="err" id="err"></div>
 <label for="rn">Full name</label><input id="rn" autocomplete="name">
+<label for="run">Username</label><input id="run" autocapitalize="none" autocomplete="username">
 <label for="em">Email</label><input id="em" type="email" autocomplete="email">
 <label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="new-password"><button id="pwbtn" onclick="togglePw()">SHOW</button></div>
 <label for="rpin">Transaction PIN (4 digits)</label><input id="rpin" inputmode="numeric" maxlength="4">
@@ -200,14 +203,14 @@ function authCard(){
 <h2>Log on</h2>
 <div class="sub">Online banking</div>
 <div class="err" id="err"></div>
-<label for="em">Email</label><input id="em" type="email" autocomplete="username">
+<label for="un">Username</label><input id="un" autocapitalize="none" autocomplete="username">
 <label for="pw">Password</label><div class="pw"><input id="pw" type="password" autocomplete="current-password"><button id="pwbtn" onclick="togglePw()">SHOW</button></div>
 <button class="go" onclick="logon()">Continue</button>
 <div class="links"><a onclick="forgot()">Forgotten details</a><a onclick="openReg()">Open an account</a></div>
 </div>`;
 }
 function openReg(){mode='register';const c=$('authcard');if(c){c.innerHTML=authCard();$('rn').focus();}}
-function openLogin(){mode='login';const c=$('authcard');if(c){c.innerHTML=authCard();$('em').focus();}}
+function openLogin(){mode='login';const c=$('authcard');if(c){c.innerHTML=authCard();$('un').focus();}}
 function footer(){return `
 <footer>
 <div class="cols">
@@ -215,17 +218,16 @@ function footer(){return `
 <div><b>Help</b><br><a onclick="goAuth('branches')">Branches</a><br><a onclick="showContact()">Contact</a><br><a onclick="goSec()">Security</a></div>
 <div><b>Legal</b><br><a onclick="toast('Illustrative demo.')">Terms</a><br><a onclick="toast('Illustrative demo.')">Privacy</a><br><a onclick="toast('Illustrative demo.')">Cookies</a></div>
 </div>
-<p class="fine">Aionbank · Brussels. Balances, rates and branch hours are illustrative, and data is held in this browser only.</p>
+<p class="fine">Aionbank · Brussels. Balances, rates and branch hours are illustrative.</p>
 </footer>`;
 }
-function payFromHome(){if(!me()){toast('Log on to send money.');const e=$('em');if(e)e.focus();return;}go('pay');}
-function goAuth(v){if(!me()){toast('Log on first.');const e=$('em');if(e)e.focus();return;}go(v);}
+function goAuth(v){if(!me()){toast('Log on first.');const e=$('un');if(e)e.focus();return;}go(v);}
 function togglePw(){const p=$('pw'),b=$('pwbtn');if(!p)return;const h=p.type==='password';p.type=h?'text':'password';b.textContent=h?'HIDE':'SHOW';}
 function showSusp(u){
  $('modal').innerHTML=`<div class="modal"><div class="sheet">
 <div class="pend"><div class="x"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></div></div>
 <h2>Account suspended</h2>
-<p>Sign-in for <b>${esc(u.email)}</b> has been paused on this account. Contact the team to have it reactivated, then log on again.</p>
+<p>Sign-in for <b>${esc(u.username||u.email)}</b> has been paused on this account. Contact the team to have it reactivated, then log on again.</p>
 <button class="ok" onclick="showContact()">Contact us</button>
 <button class="btn sec full" style="margin-top:8px" onclick="closeModal()">Close</button>
 </div></div>`;
@@ -245,7 +247,7 @@ function showOtp(){
  $('modal').innerHTML=`<div class="modal"><div class="sheet">
 <div class="ring"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0b0c08" stroke-width="1.9"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
 <h2>Confirm it is you</h2>
-<p>We sent a 6-digit code to <b>${esc(otp.email)}</b>. It expires in 5 minutes.</p>
+<p>We sent a 6-digit code to your email. Check your inbox and enter it below. It expires in 5 minutes.</p>
 <div class="field"><label for="otpIn">Code</label><input id="otpIn" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
 <button class="ok" onclick="checkOtp()">Continue</button>
 <button class="btn sec full" style="margin-top:8px" onclick="resendOtp()">Send a new code</button>
@@ -265,43 +267,46 @@ function resendOtp(){
  otp.code=String(Math.floor(Math.random()*900000)+100000);showOtp();
  mail('login',otp.email,{code:otp.code}).then(ok=>{if(!ok)toast('Mail failed — your code is '+otp.code);});
 }
-function forgot(){rst={step:'email',email:'',code:''};drawRst();}
+function forgot(){rst={step:'user',username:'',code:''};drawRst();}
 function drawRst(){
  const st=rst.step;
  $('modal').innerHTML=`<div class="modal"><div class="sheet">
 <h2>${st==='new'?'Choose a new password':'Reset your password'}</h2>
-<p>${st==='email'?'Enter the address on the account and we will send a code.':st==='code'?'Enter the 6-digit code we sent to '+esc(rst.email)+'.':'At least 6 characters.'}</p>
-${st==='email'?`<div class="field"><label for="rse">Email</label><input id="rse" type="email"></div><button class="ok" onclick="sendReset()">Send code</button>`:''}
+<p>${st==='user'?'Enter your username and we will send a code to the email on the account.':st==='code'?'We sent a 6-digit code to your email. Enter it below.':'At least 6 characters.'}</p>
+${st==='user'?`<div class="field"><label for="rsu">Username</label><input id="rsu" autocapitalize="none"></div><button class="ok" onclick="sendReset()">Send code</button>`:''}
 ${st==='code'?`<div class="field"><label for="rsc">Code</label><input id="rsc" inputmode="numeric" maxlength="6"></div><button class="ok" onclick="checkReset()">Continue</button>`:''}
 ${st==='new'?`<div class="field"><label for="rsp">New password</label><input id="rsp" type="password"></div><button class="ok" onclick="doReset()">Save password</button>`:''}
 <button class="btn sec full" style="margin-top:8px" onclick="closeModal()">Cancel</button>
 </div></div>`;
+ setTimeout(()=>{const i=$('rsu');if(i)i.focus();},60);
 }
 async function sendReset(){
- const e=($('rse').value||'').trim().toLowerCase();
+ const n=($('rsu').value||'').trim().toLowerCase();
  await refreshUsers();
- if(!s.users.some(x=>x.email===e))return toast('No account with that email.');
- rst.email=e;rst.code=String(Math.floor(Math.random()*900000)+100000);rst.step='code';drawRst();
- const ok=await mail('reset',e,{code:rst.code});
- toast(ok?'Code sent to '+e:'Mail failed — your code is '+rst.code);
+ const u=byUser(n);
+ if(!u)return toast('No account with that username.');
+ rst.username=u.username;rst.code=String(Math.floor(Math.random()*900000)+100000);rst.step='code';drawRst();
+ const ok=await mail('reset',u.email,{code:rst.code});
+ toast(ok?'Code sent. Check your email.':'Mail failed — your code is '+rst.code);
 }
 function checkReset(){if(($('rsc').value||'').trim()!==rst.code)return toast('That code does not match.');rst.step='new';drawRst();}
 function doReset(){
  const pw=$('rsp').value;
  if(pw.length<6)return toast('At least 6 characters.');
- const u=s.users.find(x=>x.email===rst.email);u.pass=pw;save();closeModal();toast('Password updated. You can log on.');
+ const u=byUser(rst.username);if(!u)return toast('Account not found.');
+ u.pass=pw;save();closeModal();toast('Password updated. You can log on.');
 }
 async function logon(){
  await refreshUsers();
  reload();
- const e=($('em').value||'').trim().toLowerCase(),pw=$('pw').value,err=$('err');
+ const n=($('un').value||'').trim().toLowerCase(),pw=$('pw').value,err=$('err');
  if(sessionStorage.getItem('aion_lock')){err.classList.add('on');err.textContent='Too many attempts. Reload the page to try again.';return;}
- if(!e){err.classList.add('on');err.textContent='Enter your email address.';return;}
+ if(!n){err.classList.add('on');err.textContent='Enter your username.';return;}
  if(!pw){err.classList.add('on');err.textContent='Enter your password.';return;}
- const u=s.users.find(x=>x.email===e);
- if(!u||u.pass!==pw){const n=+(sessionStorage.getItem('aion_fail')||0)+1;sessionStorage.setItem('aion_fail',n);
- if(n>=5){sessionStorage.setItem('aion_lock','1');err.classList.add('on');err.textContent='Too many attempts. Reload the page to try again.';return;}
- err.classList.add('on');err.textContent="Your details don't match our records. "+(5-n)+' attempt'+((5-n)===1?'':'s')+' remaining.';return;}
+ const u=byUser(n);
+ if(!u||u.pass!==pw){const k=+(sessionStorage.getItem('aion_fail')||0)+1;sessionStorage.setItem('aion_fail',k);
+ if(k>=5){sessionStorage.setItem('aion_lock','1');err.classList.add('on');err.textContent='Too many attempts. Reload the page to try again.';return;}
+ err.classList.add('on');err.textContent="Your details don't match our records. "+(5-k)+' attempt'+((5-k)===1?'':'s')+' remaining.';return;}
  if(isSusp(u.id)){showSusp(u);return;}
  otp={id:u.id,email:u.email,code:String(Math.floor(Math.random()*900000)+100000)};
  showOtp();
@@ -311,16 +316,18 @@ async function register(){
  try{
  await refreshUsers();
  reload();
- const n=($('rn').value||'').trim(),e=($('em').value||'').trim().toLowerCase(),pw=$('pw').value,pin=($('rpin').value||'').trim(),err=$('err');
+ const n=($('rn').value||'').trim(),un=($('run').value||'').trim().toLowerCase(),e=($('em').value||'').trim().toLowerCase(),pw=$('pw').value,pin=($('rpin').value||'').trim(),err=$('err');
  err.classList.remove('on');
  if(n.split(/\s+/).filter(Boolean).length<2)return(err.classList.add('on'),err.textContent='Enter your first and last name.');
+ if(!USERX.test(un))return(err.classList.add('on'),err.textContent='Username: 3–16 characters, letters, numbers, dot, dash or underscore.');
+ if(byUser(un))return(err.classList.add('on'),err.textContent='That username is taken. Try another.');
  if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(e))return(err.classList.add('on'),err.textContent='Enter a valid email address.');
- if(s.users.some(x=>x.email===e))return(err.classList.add('on'),err.textContent='An account already exists with that email. Try logging on.');
+ if(s.users.some(x=>x.email===e))return(err.classList.add('on'),err.textContent='An account already exists with that email.');
  if(pw.length<6)return(err.classList.add('on'),err.textContent='Your password needs at least 6 characters.');
  if(!/^\d{4}$/.test(pin))return(err.classList.add('on'),err.textContent='Choose a 4-digit transaction PIN.');
  const id='u'+Date.now(),iban=mkIban(),last=iban.replace(/\s/g,'').slice(-4);
  const rtn=String(Math.floor(Math.random()*900000000)+100000000),usAcct=String(Math.floor(Math.random()*90000000)+10000000);
- const u={id,role:'user',name:n,cust:String(Math.floor(Math.random()*90000000)+10000000),email:e,pass:pw,pin,frozen:{},blocked:false,suspended:false,
+ const u={id,role:'user',name:n,cust:String(Math.floor(Math.random()*90000000)+10000000),username:un,email:e,pass:pw,pin,frozen:{},blocked:false,suspended:false,
  accounts:[{id:id+'a',label:'Euro account',kind:'current',cur:'EUR',iban,bic:'AIONBEBB',last4:last,open:1500,blocked:false},
  {id:id+'b',label:'Dollar account',kind:'savings',cur:'USD',routing:rtn,acct:usAcct,last4:usAcct.slice(-4),open:2500,blocked:false}],
  payees:[{id:id+'p1',rail:'sepa',name:'Marta Silva',iban:'DE89 3704 0044 0532 0130 00',bic:'COBADEFFXXX'},
@@ -351,9 +358,9 @@ function render(){
 function securityView(){
  return `<h1>Security</h1>
 <p class="lede">How a sign-in is protected here, and what is not real.</p>
-<div class="box"><h4>Two steps to sign in</h4><p class="cust" style="margin-top:8px;line-height:1.7">A password alone never opens an account. A 6-digit code goes to the address on file, and a 4-digit PIN is asked for before any payment leaves. Codes expire after five minutes, and five wrong passwords lock the form.</p></div>
+<div class="box"><h4>Two steps to sign in</h4><p class="cust" style="margin-top:8px;line-height:1.7">A username and password alone never open an account. A 6-digit code goes to the email on file, and a 4-digit PIN is asked for before any payment leaves. Codes expire after five minutes, and five wrong passwords lock the form.</p></div>
 <div class="box"><h4>Card controls</h4><p class="cust" style="margin-top:8px;line-height:1.7">Freeze takes effect immediately and blocks new payments on that account. Transfers attempted on a blocked account show as pending instead of completing.</p></div>
-<div class="box"><h4>Where the data lives</h4><p class="cust" style="margin-top:8px;line-height:1.7">Balances, payees and statements are kept on the server, so they follow you between devices. The copy in this browser is only a cache, and clearing site data resets that cache from the server.</p></div>
+<div class="box"><h4>Where the data lives</h4><p class="cust" style="margin-top:8px;line-height:1.7">Balances, payees and statements are kept on the server, so they follow you between devices. The copy in this browser is only a cache.</p></div>
 <div class="box"><h4>If something looks wrong</h4><p class="cust" style="margin-top:8px;line-height:1.7">A suspended account shows the risk notice at sign-in and stays shut until it is reactivated from the admin console.</p></div>
 <button class="btn" onclick="showContact()">Contact us</button>`;
 }
@@ -557,7 +564,7 @@ function adminView(){
  return `<h1>Admin</h1>
 <div class="cust">Build ${BUILD} · edits show on the customer side immediately.</div>
 <div class="dbg">users=${s.users.length} · flags: ${f.length?esc(f.join(' · ')):'none set'}</div>
-${list.map(u=>`<div class="urow${adminPick===u.id?' on':''}" onclick="adminPick='${u.id}';render()"><div><b>${esc(u.name)}${isSusp(u.id)?'<span class="tag">Suspended</span>':''}</b><small>${esc(u.email)}</small></div><div class="cust">${u.accounts.map(a=>money(bal(u,a),a.cur)).join(' · ')}</div></div>`).join('')}
+${list.map(u=>`<div class="urow${adminPick===u.id?' on':''}" onclick="adminPick='${u.id}';render()"><div><b>${esc(u.name)}${isSusp(u.id)?'<span class="tag">Suspended</span>':''}</b><small>@${esc(u.username||'—')} · ${esc(u.email)}</small></div><div class="cust">${u.accounts.map(a=>money(bal(u,a),a.cur)).join(' · ')}</div></div>`).join('')}
 <button class="btn sec" style="margin-top:12px" onclick="resetAll()">Reset all data</button>
 ${p?adminPanel(p):'<div class="box" style="margin-top:14px"><span class="cust">Pick a customer to edit.</span></div>'}`;
 }
@@ -565,6 +572,7 @@ function adminPanel(u){
  return `<h2>${esc(u.name)}${isSusp(u.id)?'<span class="tag">Suspended</span>':''}</h2>
 <div class="ctrl"><span>Account access</span><button class="btn sm" onclick="toggleSusp('${u.id}')">${isSusp(u.id)?'Reactivate':'Suspend account'}</button></div>
 <div class="field"><label>Name</label><input id="an" value="${esc(u.name)}"></div>
+<div class="field"><label>Username</label><input id="au" value="${esc(u.username||'')}" autocapitalize="none"></div>
 <div class="field"><label>Customer number</label><input id="ac" value="${esc(u.cust)}"></div>
 <div class="field"><label>Transaction PIN</label><input id="pin_${u.id}" value="${esc(u.pin||'')}" maxlength="4"></div>
 <button class="btn sm" onclick="setPin('${u.id}')">Save PIN</button>
@@ -591,7 +599,13 @@ function setPin(uid){
  if(!/^\d{4}$/.test(v))return toast('PIN must be 4 digits.');
  user(uid).pin=v;save();render();toast('PIN updated.');
 }
-function saveUser(id){const u=user(id);u.name=$('an').value.trim()||u.name;u.cust=$('ac').value.trim()||u.cust;save();render();toast('Details saved.');}
+function saveUser(id){
+ const u=user(id),un=($('au').value||'').trim().toLowerCase();
+ if(un&&!USERX.test(un))return toast('Username: 3–16 characters, letters, numbers, dot, dash or underscore.');
+ if(un&&s.users.some(x=>x.id!==id&&(x.username||'').toLowerCase()===un))return toast('That username is taken.');
+ if(un)u.username=un;
+ u.name=$('an').value.trim()||u.name;u.cust=$('ac').value.trim()||u.cust;save();render();toast('Details saved.');
+}
 function setOpen(uid,aid){const u=user(uid),a=acct(u,aid),v=parseFloat($('ob_'+aid).value);if(isNaN(v))return toast('Enter a number.');a.open=+v.toFixed(2);save();render();toast('Opening balance set to '+money(v,a.cur));}
 function saveTx(uid,tid){const u=user(uid),t=u.tx.find(x=>x.id===tid),m=$('m_'+tid).value.trim(),v=parseFloat($('v_'+tid).value),d=$('d_'+tid).value;
  if(!m||isNaN(v)||!d)return toast('Description, amount and date required.');t.m=m;t.v=+v.toFixed(2);t.d=d;save();render();toast('Transaction updated.');}
@@ -607,4 +621,4 @@ function resetAll(){
  s=JSON.parse(JSON.stringify(seed));adminPick=null;detail=null;save();boot();toast('All data reset.');
 }
 cookies();boot();
-document.addEventListener('keydown',e=>{if(e.key==='Enter'){if($('rpin'))register();else if($('otpIn'))checkOtp();else if($('pinIn'))commitSend();else if($('rn'))register();else if($('em'))logon();}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if($('rpin'))register();else if($('otpIn'))checkOtp();else if($('pinIn'))commitSend();else if($('rsu'))sendReset();else if($('rsc'))checkReset();else if($('run'))register();else if($('un'))logon();}});

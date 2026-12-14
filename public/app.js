@@ -1,4 +1,4 @@
-const KEY='aion_bank_v1',BUILD='v20';
+const KEY='aion_bank_v1',BUILD='v21';
 const mkIban=()=>'BE'+String(Math.floor(Math.random()*90)+10)+' '+(Math.floor(Math.random()*9000)+1000)+' '+(Math.floor(Math.random()*9000)+1000)+' '+(Math.floor(Math.random()*9000)+1000);
 const seed={users:[
  {id:'u1',role:'user',name:'Jonas Verhoeven',cust:'44719822',username:'jonas',email:'jonas@aionbank.finance',pass:'aionbank1',pin:'1234',frozen:{},
@@ -35,11 +35,24 @@ const $=id=>document.getElementById(id),SYM={EUR:'€',USD:'$'};
 const money=(v,cur='EUR')=>(v<0?'-':'')+SYM[cur]+Math.abs(v).toLocaleString(cur==='USD'?'en-US':'nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const me=()=>s.users.find(u=>u.id===meId)||null,user=id=>s.users.find(u=>u.id===id),acct=(u,id)=>u.accounts.find(a=>a.id===id);
 const byUser=n=>s.users.find(u=>(u.username||'').toLowerCase()===(n||'').toLowerCase());
+const findUser=n=>byUser(n)||s.users.find(x=>(x.email||'').toLowerCase()===(n||''));
 const bal=(u,a)=>+(a.open+u.tx.filter(t=>t.a===a.id).reduce((n,t)=>n+t.v,0)).toFixed(2);
 const curTotal=(u,cur)=>u.accounts.filter(a=>a.cur===cur).reduce((n,a)=>n+bal(u,a),0);
 const pushUsers=()=>fetch('/api/users',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({users:s.users})}).catch(()=>{});
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(s));pushUsers();};
 const reload=()=>{const raw=localStorage.getItem(KEY);if(raw){try{s=JSON.parse(raw);}catch(e){}}};
+function migrate(){
+ let changed=false;
+ s.users.forEach(u=>{
+  if(!u.username){
+   const base=(u.email||'user').split('@')[0].toLowerCase().replace(/[^a-z0-9._-]/g,'').slice(0,12)||'user';
+   let n=base,i=1;
+   while(s.users.some(x=>x!==u&&(x.username||'')===n)){n=base+i;i++;}
+   u.username=n;changed=true;
+  }
+ });
+ return changed;
+}
 async function refreshUsers(){
  try{
   const r=await fetch('/api/users');
@@ -51,7 +64,7 @@ async function refreshUsers(){
   const merged=[...byId.values()];
   const extra=merged.length!==d.users.length;
   s.users=merged;localStorage.setItem(KEY,JSON.stringify(s));
-  if(extra)pushUsers();
+  if(extra||migrate())pushUsers();
  }catch(e){}
 }
 const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -65,6 +78,15 @@ async function mail(kind,to,data){
  try{const r=await fetch('/api/email',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind,to,...data})});return r.ok;}
  catch(e){return false;}
 }
+const IC={
+ pay:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>',
+ tx:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+ card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>',
+ help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/></svg>',
+ eur:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 6.5A5.5 5.5 0 0 0 8 12a5.5 5.5 0 0 0 7 5.5"/><path d="M5 11h8M5 13.5h8"/></svg>',
+ usd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18"/><path d="M16 7.5c0-1.7-1.8-3-4-3s-4 1.1-4 2.8c0 4.2 8 2.4 8 6.4 0 1.7-1.8 3-4 3s-4-1.3-4-3"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 4l2.2 5.1L19.5 11l-5.3 1.9L12 18l-2.2-5.1L4.5 11l5.3-1.9z"/></svg>'
+};
 const heroCopy={
  Personal:['One app for the money you move','Euro and dollar accounts under one login, with SEPA and ACH transfers built in.'],
  Everyday:['Everyday banking, handled','Payments, statements and card controls in one place, no branch visit.'],
@@ -110,11 +132,39 @@ function go(v){view=v;detail=null;if(v==='pay')pay={step:'account',acc:null,rail
 function goSec(){if(me())return go('security');view='security';detail=null;boot();}
 function goHome(){view='home';detail=null;boot();}
 const MARK=`<span class="mark">A</span>`;
+const TRUST=`<div class="trust">
+<div class="tr"><i></i><div><b>Deposit protected</b>Balances covered to €100,000.</div></div>
+<div class="tr"><i></i><div><b>Two-step sign-in</b>A code to your email, every time.</div></div>
+<div class="tr"><i></i><div><b>Real people</b>Mon–Fri, 9:00–17:00 CET.</div></div>
+</div>`;
+const RATES=`<div class="rates">
+<div class="rt"><span>Savings</span><b>3.10%</b><div class="cust">AER, variable</div></div>
+<div class="rt"><span>Euro transfer</span><b>Free</b><div class="cust">SEPA, same day</div></div>
+<div class="rt"><span>Dollar transfer</span><b>Free</b><div class="cust">ACH, 1–3 days</div></div>
+</div>`;
+const QUICK=`<div class="quick">
+<a class="q q1" onclick="PAY"><i>${IC.pay}</i>Pay</a>
+<a class="q q2" onclick="TX"><i>${IC.tx}</i>Statements</a>
+<a class="q q3" onclick="CARDS"><i>${IC.card}</i>Cards</a>
+<a class="q q4" onclick="HELP"><i>${IC.help}</i>Support</a>
+</div>`;
+const PRODS=`<div class="sec">
+<h3>Everyday banking</h3>
+<p class="lede">Handled in the app, backed by people when you want them.</p>
+<div class="prods">
+<div class="prod p1" onclick="EUR"><div class="ico">${IC.eur}</div><div class="kicker">Account · EUR</div><b>Euro account</b><span>SEPA payments by IBAN and BIC, free across the euro area.</span></div>
+<div class="prod p2" onclick="USD"><div class="ico">${IC.usd}</div><div class="kicker">Account · USD</div><b>Dollar account</b><span>US routing and account number, ACH in and out.</span></div>
+<div class="prod p3" onclick="PLAN"><div class="ico">${IC.plus}</div><div class="kicker">Plus</div><b>Everyday Plus</b><span>Monthly plan with travel cover and higher limits.</span></div>
+</div>
+</div>`;
 function homeView(){
  const u=me();if(!u)return guestHome();
+ const q=QUICK.replace('PAY','go(\'pay\')').replace('TX','go(\'tx\')').replace('CARDS','go(\'cards\')').replace('HELP','go(\'branches\')');
+ const pr=PRODS.replace('onclick="EUR"','onclick="go(\'accounts\')"').replace('onclick="USD"','onclick="go(\'accounts\')"').replace('onclick="PLAN"','onclick="toast(\'Plan changes are illustrative.\')"');
  return `
 <div class="hero">
 <div class="herotxt">
+<span class="eyebrow"><i></i>Signed in</span>
 <h1>Good to see you, ${esc(u.name.split(' ')[0])}</h1>
 <p>Euro and dollar accounts, one login. Send euros by SEPA, dollars by ACH.</p>
 <button class="cta" onclick="go('pay')">Pay someone</button>
@@ -128,26 +178,16 @@ ${u.accounts.map(a=>`<div class="mini"><div><b>${esc(a.label)}</b><span class="r
 <a class="lnk" onclick="go('accounts')">View all accounts →</a>
 </div></div>
 </div>
-<div class="quick">
-<a class="q" onclick="go('pay')">Pay</a>
-<a class="q" onclick="go('tx')">Statements</a>
-<a class="q" onclick="go('cards')">Cards</a>
-<a class="q" onclick="go('branches')">Support</a>
-</div>
-<div class="sec">
-<h3>Everyday banking</h3>
-<p class="lede">Handled in the app, backed by people when you want them.</p>
-<div class="prods">
-<div class="prod" onclick="go('accounts')"><div class="kicker">Account · EUR</div><b>Euro account</b><span>SEPA payments by IBAN and BIC, free across the euro area.</span></div>
-<div class="prod" onclick="go('accounts')"><div class="kicker">Account · USD</div><b>Dollar account</b><span>US routing and account number, ACH in and out.</span></div>
-<div class="prod" onclick="toast('Plan changes are illustrative in this build.')"><div class="kicker">Plus</div><b>Everyday Plus</b><span>Monthly plan with travel cover and higher limits.</span></div>
-</div>
-</div>
-<div class="rates"><b>Today's rates</b><br>Savings up to 3.10% AER · <a onclick="toast('Full rate table is illustrative.')">see all</a></div>
+${q}
+${TRUST}
+${pr}
+${RATES}
 ${footer()}`;
 }
 function guestHome(){
  const [h,p]=heroCopy[homeTab];
+ const q=QUICK.replace('PAY','goAuth(\'pay\')').replace('TX','goAuth(\'tx\')').replace('CARDS','goAuth(\'cards\')').replace('HELP','goAuth(\'branches\')');
+ const pr=PRODS.replace(/onclick="(EUR|USD|PLAN)"/g,'onclick="openReg()"');
  return `
 <div class="nav">
 <div class="navtop">
@@ -161,28 +201,17 @@ ${Object.keys(heroCopy).map(t=>`<a class="tab${homeTab===t?' on':''}" onclick="s
 </div>
 <div class="hero">
 <div class="herotxt">
+<span class="eyebrow"><i></i>Belgian accounts, one app</span>
 <h1>${h}</h1>
 <p>${p}</p>
 <button class="cta" onclick="openReg()">Open an account</button>
 </div>
 ${authCard()}
 </div>
-<div class="quick">
-<a class="q" onclick="goAuth('pay')">Pay</a>
-<a class="q" onclick="goAuth('tx')">Statements</a>
-<a class="q" onclick="goAuth('cards')">Cards</a>
-<a class="q" onclick="goAuth('branches')">Support</a>
-</div>
-<div class="sec">
-<h3>Everyday banking</h3>
-<p class="lede">Handled in the app, backed by people when you want them.</p>
-<div class="prods">
-<div class="prod" onclick="openReg()"><div class="kicker">Account · EUR</div><b>Euro account</b><span>SEPA payments by IBAN and BIC, free across the euro area.</span></div>
-<div class="prod" onclick="openReg()"><div class="kicker">Account · USD</div><b>Dollar account</b><span>US routing and account number, ACH in and out.</span></div>
-<div class="prod" onclick="toast('Plan changes are illustrative in this build.')"><div class="kicker">Plus</div><b>Everyday Plus</b><span>Monthly plan with travel cover and higher limits.</span></div>
-</div>
-</div>
-<div class="rates"><b>Today's rates</b><br>Savings up to 3.10% AER · <a onclick="toast('Full rate table is illustrative.')">see all</a></div>
+${q}
+${TRUST}
+${pr}
+${RATES}
 ${footer()}`;
 }
 function setTab(t){homeTab=t;boot();}
@@ -239,7 +268,7 @@ function showContact(){
 <h2>Contact</h2>
 <p>Client services, Mon–Fri, 9:00–17:00 CET.</p>
 <div class="field"><label>Email</label><input readonly value="queries@aionbank.finance" onclick="this.select()"></div>
-<a class="ok" style="text-align:center;text-decoration:none" href="mailto:queries@aionbank.finance">Send an email</a>
+<a class="ok" style="text-decoration:none" href="mailto:queries@aionbank.finance">Send an email</a>
 <button class="btn sec full" style="margin-top:8px" onclick="closeModal()">Close</button>
 </div></div>`;
 }
@@ -283,7 +312,7 @@ ${st==='new'?`<div class="field"><label for="rsp">New password</label><input id=
 async function sendReset(){
  const n=($('rsu').value||'').trim().toLowerCase();
  await refreshUsers();
- const u=byUser(n);
+ const u=findUser(n);
  if(!u)return toast('No account with that username.');
  rst.username=u.username;rst.code=String(Math.floor(Math.random()*900000)+100000);rst.step='code';drawRst();
  const ok=await mail('reset',u.email,{code:rst.code});
@@ -293,7 +322,7 @@ function checkReset(){if(($('rsc').value||'').trim()!==rst.code)return toast('Th
 function doReset(){
  const pw=$('rsp').value;
  if(pw.length<6)return toast('At least 6 characters.');
- const u=byUser(rst.username);if(!u)return toast('Account not found.');
+ const u=findUser(rst.username);if(!u)return toast('Account not found.');
  u.pass=pw;save();closeModal();toast('Password updated. You can log on.');
 }
 async function logon(){
@@ -303,7 +332,7 @@ async function logon(){
  if(sessionStorage.getItem('aion_lock')){err.classList.add('on');err.textContent='Too many attempts. Reload the page to try again.';return;}
  if(!n){err.classList.add('on');err.textContent='Enter your username.';return;}
  if(!pw){err.classList.add('on');err.textContent='Enter your password.';return;}
- const u=byUser(n);
+ const u=findUser(n);
  if(!u||u.pass!==pw){const k=+(sessionStorage.getItem('aion_fail')||0)+1;sessionStorage.setItem('aion_fail',k);
  if(k>=5){sessionStorage.setItem('aion_lock','1');err.classList.add('on');err.textContent='Too many attempts. Reload the page to try again.';return;}
  err.classList.add('on');err.textContent="Your details don't match our records. "+(5-k)+' attempt'+((5-k)===1?'':'s')+' remaining.';return;}
